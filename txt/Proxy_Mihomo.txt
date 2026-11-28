@@ -237,6 +237,7 @@
 +.ai-wen.net
 +.ai.dev
 +.ai.studio
++.aicu.cc
 +.aidc.com.tw
 +.aihub.top
 +.aiosearch.com
@@ -1498,6 +1499,7 @@
 +.daliulian.org
 +.danilo.to
 +.danke4china.net
++.danmakus.com
 +.danwei.org
 +.daolan.net
 +.daozhongxing.org
@@ -5670,6 +5672,7 @@
 +.sowers.org.hk
 +.soylent.com
 +.soylentnews.org
++.spacedesk.net
 +.spaceforce.mil
 +.spacex.com
 +.spankbang.com
