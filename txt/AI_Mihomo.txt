@@ -3,9 +3,11 @@
 +.ai.azure.com
 +.ai.com
 +.ai.google.dev
++.ai.meta.com
 +.ai.studio
 +.aicode.googleapis.com
 +.aida.googleapis.com
++.aidemos.meta.com
 +.aisandbox-pa.googleapis.com
 +.aistudio.google.com
 +.algolia.net
@@ -178,6 +180,7 @@
 +.launchdarkly.com
 +.livekit.cloud
 +.liveperson.net
++.llama.com
 +.lmstudio.ai
 +.login.live.com
 +.login.microsoft.com
@@ -271,6 +274,7 @@
 +.trae.ai
 +.tripo3d.ai
 +.typesafe.ai
++.vibes.ai
 +.webchannel-alkalimakersuite-pa.clients6.google.com
 +.windsurf.build
 +.windsurf.com
