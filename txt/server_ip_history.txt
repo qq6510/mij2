@@ -1776,3 +1776,16 @@
   "readme": "https://ipinfo.io/missingauth"
 }
 
+=== Run at 2026-12-11 01:31:36 UTC ===
+{
+  "ip": "20.29.247.1",
+  "city": "Moses Lake",
+  "region": "Washington",
+  "country": "US",
+  "loc": "47.1301,-119.2781",
+  "org": "AS8075 Microsoft Corporation",
+  "postal": "98837",
+  "timezone": "America/Los_Angeles",
+  "readme": "https://ipinfo.io/missingauth"
+}
+
