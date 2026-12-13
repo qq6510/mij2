@@ -5,13 +5,17 @@
 +.ai.google.dev
 +.ai.meta.com
 +.ai.studio
++.aicode.clients.google.com
++.aicode.clients6.google.com
 +.aicode.googleapis.com
 +.aida.googleapis.com
 +.aidemos.meta.com
 +.aisandbox-pa.googleapis.com
 +.aistudio.google.com
 +.algolia.net
++.alkalicore-pa.clients.google.com
 +.alkalicore-pa.clients6.google.com
++.alkalimakersuite-pa.clients.google.com
 +.alkalimakersuite-pa.clients6.google.com
 +.ant.dev
 +.anthropic-com.ghost.io
@@ -21,7 +25,9 @@
 +.antigravity-pa.googleapis.com
 +.antigravity-unleash.goog
 +.antigravity.google
++.antigravity.google.com
 +.antigravity.googleapis.com
++.antigravity.static.usercontent.goog
 +.antspace.dev
 +.anythingllm.com
 +.api.github.com
@@ -255,6 +261,7 @@
 +.production-openaicom-storage.azureedge.net
 +.qoder.com
 +.qwen.ai
++.qwen.com
 +.qwenlm.ai
 +.robinfrontend-pa.googleapis.com
 +.searchgpt.com
@@ -279,6 +286,7 @@
 +.tripo3d.ai
 +.typesafe.ai
 +.vibes.ai
++.webchannel-alkalimakersuite-pa.clients.google.com
 +.webchannel-alkalimakersuite-pa.clients6.google.com
 +.windsurf.build
 +.windsurf.com
