@@ -285,6 +285,7 @@
 +.trae.ai
 +.tripo3d.ai
 +.typesafe.ai
++.undetectable.ai
 +.vibes.ai
 +.webchannel-alkalimakersuite-pa.clients.google.com
 +.webchannel-alkalimakersuite-pa.clients6.google.com
