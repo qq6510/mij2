@@ -48,6 +48,7 @@
 +.bing-shopping.microsoft-falcon.io
 +.bing.com
 +.bingapis.com
++.bolt.new
 +.browser-intake-datadoghq.com
 +.byteoversea.com
 +.cerebras.ai
@@ -191,6 +192,9 @@
 +.login.microsoft.com
 +.login.microsoftonline.com
 +.login.windows.net
++.lovable.app
++.lovable.dev
++.lovableproject.com
 +.lovart.ai
 +.lpsnmedia.net
 +.m365.cloud.microsoft.com
@@ -278,6 +282,8 @@
 +.stitch.withgoogle.com
 +.stripe.com
 +.sts.windows.net
++.suno.ai
++.suno.com
 +.syntx.ai
 +.tabbit.ai
 +.talkai.info
@@ -287,6 +293,8 @@
 +.tripo3d.ai
 +.typesafe.ai
 +.undetectable.ai
++.v0.app
++.v0.dev
 +.vibes.ai
 +.webchannel-alkalimakersuite-pa.clients.google.com
 +.webchannel-alkalimakersuite-pa.clients6.google.com
