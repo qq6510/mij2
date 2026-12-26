@@ -1051,6 +1051,7 @@
 +.online.sh.cn
 +.api.shanghailingye.cn
 +.bid.shanghailingye.cn
++.sdk-adx.shanghailingye.cn
 +.shanhutech.cn
 +.shihuo.log.shihuocdn.cn
 +.shihuo-new.log.shihuocdn.cn
@@ -1062,6 +1063,7 @@
 +.shuzilm.cn
 +.adservice.sigmob.cn
 +.dc.sigmob.cn
++.tm.sigmob.cn
 +.siguatv.cn
 +.adblock.sina.cn
 +.ad.cj.sina.cn
@@ -1995,6 +1997,7 @@
 +.66l11y82dn.com
 +.sdk-track.66mobi.com
 +.bj.ad.track.66mobi.com
++.tstatic.66mobi.com
 +.6711.com
 +.kl.67it.com
 +.67qlvj0jcj.com
@@ -4742,6 +4745,7 @@
 +.log-sdk.ksapisrv.com
 +.multi-az-ulog.ksapisrv.com
 +.ulog.ksapisrv.com
++.ulog-sdk.ksapisrv.com
 +.ulogjs.ksapisrv.com
 +.ulogs1.ksapisrv.com
 +.ulogs2.ksapisrv.com
@@ -5406,6 +5410,7 @@
 +.nb4ds7c13d.com
 +.nb5a7g5r1.com
 +.nbwsj9gnd.com
++.ad.nbxskeji.com
 +.ncb6t8bn4.com
 +.ncnwmwomz.com
 +.ndbgngx6m.com
@@ -5881,6 +5886,7 @@
 +.dmplog.qq.com
 +.dp3.qq.com
 +.e.qq.com
++.union.eff.qq.com
 +.oth.eve.qq.com
 +.fodder.qq.com
 +.fusion.qq.com
@@ -6289,6 +6295,7 @@
 +.shuiguo.com
 +.umini.shujupie.com
 +.ad.shunchangzhixing.com
++.report.shunchangzhixing.com
 +.shunlianhudong.com
 +.js.shunqi.com
 +.ads-monitoring.shziyi.com
