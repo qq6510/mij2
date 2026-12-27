@@ -2000,3 +2000,16 @@
   "readme": "https://ipinfo.io/missingauth"
 }
 
+=== Run at 2026-12-27 15:19:22 UTC ===
+{
+  "ip": "68.211.146.27",
+  "city": "Santiago",
+  "region": "Santiago Metropolitan",
+  "country": "CL",
+  "loc": "-33.4569,-70.6483",
+  "org": "AS8075 Microsoft Corporation",
+  "postal": "8320000",
+  "timezone": "America/Santiago",
+  "readme": "https://ipinfo.io/missingauth"
+}
+
