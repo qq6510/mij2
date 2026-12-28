@@ -4554,6 +4554,7 @@
 +.log.jd.com
 +.blackhole.m.jd.com
 +.cc.m.jd.com
++.ex.m.jd.com
 +.jpushjd.m.jd.com
 +.mapi.m.jd.com
 +.stat.m.jd.com
@@ -4564,6 +4565,7 @@
 +.orbit.jd.com
 +.policy.jd.com
 +.sgm-w.jd.com
++.sh.jd.com
 +.skdisplay.jd.com
 +.ads.union.jd.com
 +.uranus.jd.com
@@ -6526,6 +6528,7 @@
 +.sc-report.tantanapp.com
 +.seiya.tantanapp.com
 +.tanv.com
++.bdlog.tanx.com
 +.cdn.tanx.com
 +.click.tanx.com
 +.cms.tanx.com
@@ -6674,6 +6677,7 @@
 +.ads-sg.tiktok.com
 +.analytics.tiktok.com
 +.business-api.tiktok.com
++.analytics.us.tiktok.com
 +.tingyun.com
 +.img2.titan007.com
 +.a.tiyuxiu.com
@@ -7260,12 +7264,24 @@
 +.weiakbtck.com
 +.ad.weibo.com
 +.alitui.weibo.com
-+.biz.weibo.com
++.adstrategy.biz.weibo.com
++.brandvideo.biz.weibo.com
++.cheka.biz.weibo.com
++.kadmimage.biz.weibo.com
++.sdkaction.biz.weibo.com
++.sdkclick.biz.weibo.com
++.sdkmonitor.biz.weibo.com
++.vs.biz.weibo.com
 +.tui.weibo.com
 +.adimg.uve.weibo.com
 +.bootpreload.uve.weibo.com
++.bootrealtime.uve.weibo.com
 +.datacollection.uve.weibo.com
++.preload-click.uve.weibo.com
++.preload-impression.uve.weibo.com
 +.sdkapp.uve.weibo.com
++.sdkclick.uve.weibo.com
++.wbapp.uve.weibo.com
 +.widget.weibo.com
 +.api-z.weidian.com
 +.logtake.weidian.com
