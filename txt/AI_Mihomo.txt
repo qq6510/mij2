@@ -283,6 +283,8 @@
 +.sora.com
 +.spicywriter.com
 +.static.cloudflareinsights.com
++.stitch.google.com
++.stitch.googleapis.com
 +.stitch.withgoogle.com
 +.stripe.com
 +.sts.windows.net
