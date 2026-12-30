@@ -155,6 +155,7 @@
 +.generativeai.google
 +.generativelanguage.googleapis.com
 +.githubcopilot.com
++.google.ai
 +.graph.facebook.com
 +.graph.microsoft.com
 +.grazie.ai
