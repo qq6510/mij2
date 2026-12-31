@@ -48,7 +48,7 @@ declare -A RULES=(
 
 # 4. 环境检测与 Mihomo 工具部署
 setup_mihomo_tool() {
-    local tag="v1.19.13"
+    local tag="v1.19.27"
     local arch
     arch="$(uname -m)"
 
