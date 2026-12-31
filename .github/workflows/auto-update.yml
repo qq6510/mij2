@@ -1,54 +1,54 @@
 name: Update Filters
 
 on:
-  push:
-    paths-ignore:
-      - 'README.md'
-      - '.github/**'
-      - 'LICENSE'
-      - 'rules/**'
-    branches: [ main ]
   schedule:
-    - cron: "13 8 * * *"
-  workflow_dispatch:
+    - cron: "47 9 * * *"
+  # 强烈建议取消下方注释，保留手动触发入口以便随时调试：
+  # workflow_dispatch:
+
+concurrency:
+  group: update-filters-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   Update_Filters:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
-      actions: write
-    
-    steps:
-      - uses: actions/checkout@main
 
-      - name: Check and Save Runner Server Info
+    steps:
+      # 锁定 actions/checkout v7.0.1 完整 Commit SHA，防范供应链劫持
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 20
+
+      - name: Log Runner Info (Optional)
         run: |
-          mkdir -p txt
-          echo "=== Run at $(date -u '+%Y-%m-%d %H:%M:%S UTC') ===" >> txt/server_ip_history.txt
-          curl -s ipinfo.io >> txt/server_ip_history.txt
-          echo -e "\n" >> txt/server_ip_history.txt
+          echo "Run at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          curl -fsSL --max-time 10 https://ipinfo.io || echo "ipinfo lookup skipped"
 
       - name: Build Rules
         run: bash ./script/build-combined-rules.sh
-      
-      # --- 替换为原生 Git 命令处理并发冲突 ---
+
       - name: Commit and Push Changes
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          
-          git add .
-          
+
+          # 仅暂存规则输出目录（如脚本还会更新其他路径，请在此追加）
+          git add rules/
+
           if git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          
+
           git commit -m "🚀 CI Updated"
-          
-          # 推送前先拉取远程最新代码并合并，遇到冲突保留远程版本 (-X theirs)
+
+          # rebase 模式下 -X theirs 表示冲突时保留本地 CI 新生成的规则
           git pull --rebase -X theirs origin main
-          
-          git push origin main
-      # ----------------------------------------
+          git push origin HEAD:main
