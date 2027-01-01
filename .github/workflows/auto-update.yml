@@ -3,8 +3,7 @@ name: Update Filters
 on:
   schedule:
     - cron: "47 9 * * *"
-  # 强烈建议取消下方注释，保留手动触发入口以便随时调试：
-  # workflow_dispatch:
+  workflow_dispatch:
 
 concurrency:
   group: update-filters-${{ github.ref }}
@@ -24,14 +23,17 @@ jobs:
       # 锁定 actions/checkout v7.0.1 完整 Commit SHA，防范供应链劫持
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 20
+          fetch-depth: 0
 
-      - name: Log Runner Info (Optional)
+      - name: Run Unit Tests
         run: |
-          echo "Run at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
-          curl -fsSL --max-time 10 https://ipinfo.io || echo "ipinfo lookup skipped"
+          python3 -m unittest discover -s tests -v
+          bash -n ./script/build-combined-rules.sh
 
       - name: Build Rules
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUIRE_MIHOMO_SHA256: "1"
         run: bash ./script/build-combined-rules.sh
 
       - name: Commit and Push Changes
@@ -39,8 +41,8 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          # 仅暂存规则输出目录（如脚本还会更新其他路径，请在此追加）
-          git add rules/
+          # 精准暂存全部规则产物的增删改（根目录 *.mrs 与 txt/*_Mihomo.txt）
+          git add -A -- '*.mrs' 'txt/*_Mihomo.txt'
 
           if git diff --staged --quiet; then
             echo "No changes to commit."
