@@ -38,6 +38,8 @@ declare -A RULES=(
     [zhi]="sort-clash.py
         https://gist.githubusercontent.com/qq6510/6dbc21f01af78b3a239064d86995fa5f/raw/zh.txt
         https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta/domain/fake-ip-filter.list
+        https://raw.githubusercontent.com/666OS/rules/refs/heads/release/mihomo/domain/Direct.txt
+        https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta/domain/iplocation-direct.list
         https://github.com/QuixoticHeart/rule-set/raw/ruleset/meta/domain/onedrive.list
     "
     [Proxy]="sort-clash.py
