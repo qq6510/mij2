@@ -44,7 +44,7 @@ declare -A RULES=(
     "
     [Proxy]="sort-clash.py
         https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta/domain/gfw.list
-        https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/refs/heads/master/Clash/ProxyGFWlist.list
+        https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta/domain/socialmedia.list
         https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geosite/proxy.list
         https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/gfw.txt
     "
