@@ -2053,16 +2053,16 @@
   "readme": "https://ipinfo.io/missingauth"
 }
 
-=== Run at 2026-12-31 16:05:03 UTC ===
+=== Run at 2027-01-01 09:53:33 UTC ===
 {
-  "ip": "172.212.230.122",
-  "city": "Des Moines",
-  "region": "Iowa",
+  "ip": "172.200.175.250",
+  "city": "Boydton",
+  "region": "Virginia",
   "country": "US",
-  "loc": "41.6005,-93.6091",
+  "loc": "36.6676,-78.3875",
   "org": "AS8075 Microsoft Corporation",
-  "postal": "50309",
-  "timezone": "America/Chicago",
+  "postal": "23917",
+  "timezone": "America/New_York",
   "readme": "https://ipinfo.io/missingauth"
 }
 
