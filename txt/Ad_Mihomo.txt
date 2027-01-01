@@ -85,7 +85,6 @@
 +.ad.3.cn
 +.ad.23.107.112.30.cn
 +.d1.3158.cn
-+.ad.*.360.cn
 +.dd.browser.360.cn
 +.ad.dev.360.cn
 +.mclean.f.360.cn
@@ -443,7 +442,6 @@
 +.s.img.mix.sina.com.cn
 +.log.mix.sina.com.cn
 +.pfp.sina.com.cn
-+.sax.sina.com.cn
 +.saxn.sina.com.cn
 +.sbeacon.sina.com.cn
 +.slog.sina.com.cn
@@ -1374,6 +1372,19 @@
 +.zygkzytb.cn
 +.zykwnj.cn
 +.zzisnvb.cn
++.3p8801.co
++.log-collector-fr3.agoralab.co
++.rest-argus-ad.agoralab.co
++.geo.go2s.co
++.jmlk.co
++.analytics.julebu.co
++.apicosdk.onemt.co
++.apicssdk.onemt.co
++.adstudio-assets.scdn.co
++.toppdf.co
++.umeng.co
++.ad-sdk.altamob.xiaoying.co
++.viva.api.xiaoying.co
 +.kwflvcdn.000dn.com
 +.00k456wyh.com
 +.011qt7cln.com
@@ -3371,7 +3382,6 @@
 +.kpshx.douguo.com
 +.leabd.douguo.com
 +.doumob.com
-+.wan.douyu.com
 +.dotcounter.douyutv.com
 +.bigdata.downza.com
 +.dp2c7quvk7.com
@@ -4570,7 +4580,6 @@
 +.ads.union.jd.com
 +.uranus.jd.com
 +.x.jd.com
-+.wn.x.jd.com
 +.xlog.jd.com
 +.jddaw.com
 +.jds4i5gcfv.com
@@ -4780,9 +4789,6 @@
 +.pv.kuaizhan.com
 +.kuaizip.com
 +.kuaizitech.com
-+.ads.*.kugou.com
-+.adsfilebssdlbig.*.kugou.com
-+.stun.*.kugou.com
 +.adservice.kugou.com
 +.adserviceretry.kugou.com
 +.adsfilebssdlbig.ali.kugou.com
@@ -5592,7 +5598,6 @@
 +.oumax.oupeng.com
 +.startup.oupeng.com
 +.turbo2sdk-push.oupeng.com
-+.ad.ourgame.com
 +.widgets.outbrain.com
 +.images.outbrainimg.com
 +.at-af.outfit7.com
@@ -6370,7 +6375,6 @@
 +.vcl-brain.snssdk.com
 +.xlog.snssdk.com
 +.soarpower.com
-+.sobot.com
 +.social-touch.com
 +.softxz.com
 +.123.sogou.com
@@ -8123,6 +8127,10 @@
 +.log-auth.zztfly.com
 +.upc.zztfly.com
 +.dhlpolska.edgeone.cool
++.www.alpen-leicht.de
++.data-577c2406e4.dewezet.de
++.eventlog.jackpot.de
++.utiq.manager-magazin.de
 +.65362655721.edgeone.dev
 +.fyguhaghytusg.edgeone.dev
 +.outlookliveonverification-dp52uq80y4cv.edgeone.dev
