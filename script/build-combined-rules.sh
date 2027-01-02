@@ -32,7 +32,6 @@ trap cleanup EXIT INT TERM
 # 3. 规则组声明（已规范化上游 URL，去除冗余 refs/heads/ 与 302 重定向）
 declare -A RULES=(
     [Ad]="sort-adblock.py
-        https://raw.githubusercontent.com/Cats-Team/dns-filter/main/abp.txt
         https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/AWAvenue-Ads-Rule.txt
         https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockdnslite.txt
         https://gist.githubusercontent.com/qq6510/45173fd5128994bfbe0add665dec8b19/raw/xiaomi.txt
