@@ -19,10 +19,10 @@ STAGING_DIR="$WORK_DIR/staging"
 mkdir -p "$STAGING_DIR/txt"
 
 MIHOMO_TOOL="$WORK_DIR/mihomo"
-MIHOMO_VERSION="${MIHOMO_VERSION:-v1.19.15}"
-MIHOMO_SHA256="${MIHOMO_SHA256:-}"                   # 可选：显式锁定目标架构 .gz 的 SHA256
+MIHOMO_VERSION="${MIHOMO_VERSION:-v1.19.27}"
+MIHOMO_SHA256="${MIHOMO_SHA256:-}"              # 可选：显式锁定目标架构 .gz 的 SHA256
 REQUIRE_MIHOMO_SHA256="${REQUIRE_MIHOMO_SHA256:-0}"  # CI 中设为 1 强制要求校验通过
-STRICT_DOWNLOAD="${STRICT_DOWNLOAD:-1}"              # 1: 任一上游源下载失败即中止该组
+STRICT_DOWNLOAD="${STRICT_DOWNLOAD:-1}"         # 1: 任一上游源下载失败即中止该组
 
 cleanup() {
     rm -rf "$WORK_DIR" "../txt/."*"_Mihomo.txt.tmp.$$" "../."*"_Mihomo.mrs.tmp.$$" 2>/dev/null || true
@@ -32,8 +32,9 @@ trap cleanup EXIT INT TERM
 # 3. 规则组声明（已规范化上游 URL，去除冗余 refs/heads/ 与 302 重定向）
 declare -A RULES=(
     [Ad]="sort-adblock.py
+        https://raw.githubusercontent.com/Cats-Team/dns-filter/main/abp.txt
         https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/AWAvenue-Ads-Rule.txt
-        https://raw.githubusercontent.com/217heidai/adblockfilters/dist/adblockdnslite.txt
+        https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockdnslite.txt
         https://gist.githubusercontent.com/qq6510/45173fd5128994bfbe0add665dec8b19/raw/xiaomi.txt
     "
     [AI]="sort-clash.py
@@ -155,7 +156,7 @@ process_rules() {
     local idx=1
     for url in "${urls[@]}"; do
         curl_cmd+=("-o" "$group_dir/${idx}.tmp" "$url")
-        idx=$((idx + 1))
+        ((++idx))
     done
 
     if ! "${curl_cmd[@]}"; then
@@ -174,7 +175,7 @@ process_rules() {
         if [[ -s "$tmp_file" ]]; then
             tr -d '\r' < "$tmp_file" >> "$domain_file"
             printf '\n' >> "$domain_file"
-            loaded_sources=$((loaded_sources + 1))
+            ((++loaded_sources))
         elif [[ "$STRICT_DOWNLOAD" == "1" ]]; then
             error "[$name] 第 ${i} 个上游源为空（${urls[$((i-1))]}），中止该组。"
             return 1

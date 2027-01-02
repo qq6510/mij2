@@ -33,6 +33,11 @@ ADBLOCK_LENIENT_RE = re.compile(
     r"^(@@)?\|\|([^\s/$:?@=^|#!]+)\^?(?:\$([^\s]+))?$"
 )
 
+# 仅用于 @@|| 白名单的段内通配标签正则（禁止首尾连字符，至少含一个字母或数字，单段上限 63 字符）
+PARTIAL_WILDCARD_LABEL_RE = re.compile(
+    r"^(?=.*[a-z0-9])[a-z0-9_*](?:[a-z0-9_*-]{0,61}[a-z0-9_*])?$"
+)
+
 # 全球高频泛用 ccTLD（可通过 --keep-global-cctlds 豁免）
 GLOBAL_POPULAR_CCTLDS = frozenset({
     "co", "ly", "to", "us", "uk", "de", "fr", "nl", "ws",
@@ -94,6 +99,52 @@ def classify_wildcard_domain(domain: str):
     return "mid_wc", domain
 
 
+def classify_exception_partial_wildcard(domain: str):
+    """仅用于 @@|| 白名单的段内通配校验（如 tnc*.zijieapi.com / mssdk*.zijieapi.com）。
+
+    安全约束：
+      - 必须至少包含一个段内局部通配标签（如 tnc*），且禁止 '**' 与相邻 '*.*'；
+      - 最后一个含 '*' 标签之后必须保留至少两级合法、非公共后缀的固定域名；
+      - 黑名单路径严禁调用，确保输出给 Mihomo 的规则集永不含局部通配。
+    """
+    if len(domain) > MAX_DOMAIN_LENGTH:
+        return None
+    labels = domain.split(".")
+    if len(labels) < 3:
+        return None
+
+    star_indices = []
+    has_partial_label = False
+    for i, label in enumerate(labels):
+        if "*" in label:
+            if label == "*":
+                if i > 0 and labels[i - 1] == "*":
+                    return None
+            else:
+                if "**" in label or not PARTIAL_WILDCARD_LABEL_RE.match(label):
+                    return None
+                has_partial_label = True
+            star_indices.append(i)
+
+    if not star_indices or not has_partial_label:
+        return None
+
+    last_star_idx = star_indices[-1]
+    suffix_labels = labels[last_star_idx + 1:]
+    if len(suffix_labels) < 2 or not validate_domain_labels(suffix_labels):
+        return None
+    if is_public_suffix(".".join(suffix_labels)):
+        return None
+
+    for label in labels[:last_star_idx]:
+        if "*" in label:
+            continue
+        if not SUBDOMAIN_LABEL_RE.match(label) or not validate_punycode_label(label):
+            return None
+
+    return domain
+
+
 def parse_adblock_line(raw_line: str, allow_unterminated: bool = False):
     """纯函数解析单行 Adblock 规则。
 
@@ -143,9 +194,13 @@ def parse_adblock_line(raw_line: str, allow_unterminated: bool = False):
 
     if "*" in domain:
         wc_kind, value = classify_wildcard_domain(domain)
-        if wc_kind is None:
-            return "invalid", None
-        return "rule", (wc_kind, is_exception, is_badfilter, base_mods, value)
+        if wc_kind is not None:
+            return "rule", (wc_kind, is_exception, is_badfilter, base_mods, value)
+        if is_exception:
+            pwc_value = classify_exception_partial_wildcard(domain)
+            if pwc_value is not None:
+                return "rule", ("partial_wc", is_exception, is_badfilter, base_mods, pwc_value)
+        return "invalid", None
 
     if not validate_domain_labels(domain.split(".")):
         return "invalid", None
@@ -183,7 +238,9 @@ def build_mid_wildcard_index(patterns) -> dict:
     return index
 
 
-def match_mid_wildcard_index(domain: str, index: dict) -> bool:
+def match_mid_wildcard_index(
+    domain: str, index: dict, match_leading_wc_base: bool = False
+) -> bool:
     """严格 O(L) 贪心左向右标签匹配（零正则回溯，与 Adblock || + 跨级 * 语义完全等价）(F-02)。"""
     if not index:
         return False
@@ -203,7 +260,7 @@ def match_mid_wildcard_index(domain: str, index: dict) -> bool:
             continue
 
         prefix_end = d_len - suf_len
-        pos = 1 if leading_star else 0
+        pos = 0 if (not leading_star or match_leading_wc_base) else 1
 
         if not segments:
             if prefix_end >= 1:
@@ -245,6 +302,124 @@ def is_mid_wildcard_covered_by_sets(mid_wc: str, std_set: set, leading_wc_bases:
     return False
 
 
+def _match_compiled_label(label: str, matcher) -> bool:
+    """单标签内 O(len(label)) 线性无回溯通配匹配（零正则、防 ReDoS）。"""
+    if isinstance(matcher, str):
+        return label == matcher
+    prefix = matcher[0]
+    suffix = matcher[-1]
+    if prefix and not label.startswith(prefix):
+        return False
+    pos = len(prefix)
+    end = len(label)
+    if suffix:
+        if end - pos < len(suffix) or not label.endswith(suffix):
+            return False
+        end -= len(suffix)
+    for mid in matcher[1:-1]:
+        if not mid:
+            continue
+        idx = label.find(mid, pos, end)
+        if idx == -1:
+            return False
+        pos = idx + len(mid)
+    return True
+
+
+def _match_compiled_chunk(d_tuple, start: int, chunk) -> bool:
+    for offset, matcher in enumerate(chunk):
+        if not _match_compiled_label(d_tuple[start + offset], matcher):
+            return False
+    return True
+
+
+def build_partial_wildcard_index(patterns) -> dict:
+    """按末尾两级固定后缀构建白名单段内通配的线性标签匹配索引。"""
+    index = {}
+    for pat in patterns:
+        p_labels = pat.split(".")
+        leading_star = p_labels[0] == "*"
+
+        chunks = []
+        cur = []
+        for lbl in p_labels:
+            if lbl == "*":
+                if cur:
+                    chunks.append(tuple(cur))
+                    cur = []
+            else:
+                cur.append(tuple(lbl.split("*")) if "*" in lbl else lbl)
+        if cur:
+            chunks.append(tuple(cur))
+
+        if not chunks:
+            continue
+
+        last_chunk = chunks[-1]
+        prev_chunks = tuple(chunks[:-1])
+        key = (p_labels[-2], p_labels[-1])
+        index.setdefault(key, []).append((last_chunk, leading_star, prev_chunks))
+    return index
+
+
+def match_partial_wildcard_index(
+    domain: str, index: dict, match_leading_wc_base: bool = False
+) -> bool:
+    """严格线性时间匹配白名单段内通配规则（支持 || 子域锚定与单段内 *，零正则回溯）。"""
+    if not index:
+        return False
+    d_labels = domain.split(".")
+    if len(d_labels) < 3:
+        return False
+    candidates = index.get((d_labels[-2], d_labels[-1]))
+    if not candidates:
+        return False
+
+    d_tuple = tuple(d_labels)
+    d_len = len(d_tuple)
+
+    for last_chunk, leading_star, prev_chunks in candidates:
+        last_len = len(last_chunk)
+        if d_len < last_len:
+            continue
+        if not _match_compiled_chunk(d_tuple, d_len - last_len, last_chunk):
+            continue
+
+        prefix_end = d_len - last_len
+        if not prev_chunks:
+            if not leading_star or match_leading_wc_base or prefix_end >= 1:
+                return True
+            continue
+
+        pos = 0 if (not leading_star or match_leading_wc_base) else 1
+        matched = True
+        for seg in prev_chunks:
+            seg_len = len(seg)
+            limit = prefix_end - seg_len - 1
+            if pos > limit:
+                matched = False
+                break
+            found = -1
+            for i in range(pos, limit + 1):
+                if _match_compiled_chunk(d_tuple, i, seg):
+                    found = i
+                    break
+            if found == -1:
+                matched = False
+                break
+            pos = found + seg_len + 1
+
+        if matched:
+            return True
+    return False
+
+
+def _partial_wc_fixed_suffix(pattern: str) -> str:
+    labels = pattern.split(".")
+    last_star = max(i for i, lbl in enumerate(labels) if "*" in lbl)
+    return ".".join(labels[last_star + 1:])
+
+
 def apply_badfilters_and_exceptions(block_records: set, exception_records: set, badfilter_records: set):
     """按 Adblock 优先级执行 $badfilter 撤销与 @@|| 白名单抵消 (B-02 / F-02 / F-05)。"""
     bad_blocks = {(rt, bm, val) for (rt, is_exc, bm, val) in badfilter_records if not is_exc}
@@ -264,15 +439,15 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
             (imp_b_std if is_imp else norm_b_std).add(val)
         elif rt == "leading_wc":
             (imp_b_lwc if is_imp else norm_b_lwc).add(val)
-        else:
+        elif rt == "mid_wc":
             (imp_b_mwc if is_imp else norm_b_mwc).add(val)
 
     norm_b_std -= imp_b_std
     norm_b_lwc -= imp_b_lwc
     norm_b_mwc -= imp_b_mwc
 
-    all_e_std, all_e_lwc, all_e_mwc = set(), set(), set()
-    imp_e_std, imp_e_lwc, imp_e_mwc = set(), set(), set()
+    all_e_std, all_e_lwc, all_e_mwc, all_e_pwc = set(), set(), set(), set()
+    imp_e_std, imp_e_lwc, imp_e_mwc, imp_e_pwc = set(), set(), set(), set()
 
     for rt, bm, val in active_excs:
         is_imp = "important" in bm
@@ -284,15 +459,21 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
             all_e_lwc.add(val)
             if is_imp:
                 imp_e_lwc.add(val)
-        else:
+        elif rt == "mid_wc":
             all_e_mwc.add(val)
             if is_imp:
                 imp_e_mwc.add(val)
+        elif rt == "partial_wc":
+            all_e_pwc.add(val)
+            if is_imp:
+                imp_e_pwc.add(val)
 
     all_e_mwc_idx = build_mid_wildcard_index(all_e_mwc)
     imp_e_mwc_idx = build_mid_wildcard_index(imp_e_mwc)
+    all_e_pwc_idx = build_partial_wildcard_index(all_e_pwc)
+    imp_e_pwc_idx = build_partial_wildcard_index(imp_e_pwc)
 
-    def _filter_group(b_std, b_lwc, b_mwc, e_std, e_lwc, e_mwc, e_mwc_idx):
+    def _filter_group(b_std, b_lwc, b_mwc, e_std, e_lwc, e_mwc, e_mwc_idx, e_pwc_idx):
         canceled = 0
         kept_std = set()
         for d in b_std:
@@ -300,6 +481,7 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
                 is_domain_covered_by_set(d, e_std, include_self=True)
                 or is_domain_covered_by_set(d, e_lwc, include_self=False)
                 or match_mid_wildcard_index(d, e_mwc_idx)
+                or match_partial_wildcard_index(d, e_pwc_idx)
             ):
                 canceled += 1
             else:
@@ -310,6 +492,8 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
             if (
                 is_domain_covered_by_set(base, e_std, include_self=True)
                 or is_domain_covered_by_set(base, e_lwc, include_self=True)
+                or match_mid_wildcard_index(base, e_mwc_idx, match_leading_wc_base=True)
+                or match_partial_wildcard_index(base, e_pwc_idx, match_leading_wc_base=True)
             ):
                 canceled += 1
             else:
@@ -317,7 +501,12 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
 
         kept_mwc = set()
         for w in b_mwc:
-            if w in e_mwc or is_mid_wildcard_covered_by_sets(w, e_std, e_lwc):
+            if (
+                w in e_mwc
+                or is_mid_wildcard_covered_by_sets(w, e_std, e_lwc)
+                or match_mid_wildcard_index(w, e_mwc_idx)
+                or match_partial_wildcard_index(w, e_pwc_idx)
+            ):
                 canceled += 1
             else:
                 kept_mwc.add(w)
@@ -326,11 +515,11 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
 
     n_std, n_lwc, n_mwc, c_norm = _filter_group(
         norm_b_std, norm_b_lwc, norm_b_mwc,
-        all_e_std, all_e_lwc, all_e_mwc, all_e_mwc_idx,
+        all_e_std, all_e_lwc, all_e_mwc, all_e_mwc_idx, all_e_pwc_idx,
     )
     i_std, i_lwc, i_mwc, c_imp = _filter_group(
         imp_b_std, imp_b_lwc, imp_b_mwc,
-        imp_e_std, imp_e_lwc, imp_e_mwc, imp_e_mwc_idx,
+        imp_e_std, imp_e_lwc, imp_e_mwc, imp_e_mwc_idx, imp_e_pwc_idx,
     )
 
     return (
@@ -345,8 +534,12 @@ def apply_badfilters_and_exceptions(block_records: set, exception_records: set, 
             "imp_block_lwc": i_lwc,
             "norm_exc_std": all_e_std - imp_e_std,
             "norm_exc_lwc": all_e_lwc - imp_e_lwc,
+            "norm_exc_mwc": all_e_mwc - imp_e_mwc,
+            "norm_exc_pwc": all_e_pwc - imp_e_pwc,
             "imp_exc_std": imp_e_std,
             "imp_exc_lwc": imp_e_lwc,
+            "imp_exc_mwc": imp_e_mwc,
+            "imp_exc_pwc": imp_e_pwc,
         },
     )
 
@@ -370,6 +563,16 @@ def count_unexpressed_exceptions(final_std_set: set, final_lwc_set: set, cancel_
             or is_domain_covered_by_set(base, norm_final_lwc, include_self=False)
         ):
             count += 1
+    for w in cancel_stats.get("norm_exc_mwc", ()):
+        if is_mid_wildcard_covered_by_sets(w, norm_final_std, norm_final_lwc):
+            count += 1
+    for pat in cancel_stats.get("norm_exc_pwc", ()):
+        suf = _partial_wc_fixed_suffix(pat)
+        if (
+            is_domain_covered_by_set(suf, norm_final_std, include_self=True)
+            or is_domain_covered_by_set(suf, norm_final_lwc, include_self=True)
+        ):
+            count += 1
 
     # $important 白名单对所有存活父域（含 $important 封锁）告警
     for e in cancel_stats["imp_exc_std"]:
@@ -382,6 +585,16 @@ def count_unexpressed_exceptions(final_std_set: set, final_lwc_set: set, cancel_
         if (
             is_domain_covered_by_set(base, final_std_set, include_self=True)
             or is_domain_covered_by_set(base, final_lwc_set, include_self=False)
+        ):
+            count += 1
+    for w in cancel_stats.get("imp_exc_mwc", ()):
+        if is_mid_wildcard_covered_by_sets(w, final_std_set, final_lwc_set):
+            count += 1
+    for pat in cancel_stats.get("imp_exc_pwc", ()):
+        suf = _partial_wc_fixed_suffix(pat)
+        if (
+            is_domain_covered_by_set(suf, final_std_set, include_self=True)
+            or is_domain_covered_by_set(suf, final_lwc_set, include_self=True)
         ):
             count += 1
 
