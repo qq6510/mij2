@@ -3769,13 +3769,11 @@
 +.ads5-normal-hl.zijieapi.com
 +.ads5-normal-lf.zijieapi.com
 +.ads5-normal-lq.zijieapi.com
-+.applog.zijieapi.com
 +.feedback-c.zijieapi.com
 +.log.zijieapi.com
 +.mcs.zijieapi.com
 +.minigame5-normal-hl.zijieapi.com
 +.minigame5-normal-lq.zijieapi.com
-+.mon.zijieapi.com
 +.mssdk.zijieapi.com
 +.os-mon.zijieapi.com
 +.pc-mon.zijieapi.com
