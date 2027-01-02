@@ -1682,9 +1682,6 @@
 +.dlogs.bwton.com
 +.dm.bytedance.com
 +.mssdk.bytedance.com
-+.tnc3-aliec2.bytedance.com
-+.tnc3-alisc1.bytedance.com
-+.tnc3-bjlgy.bytedance.com
 +.p1-feedback.byteimg.com
 +.p3-ad-sign.byteimg.com
 +.p3-tt.byteimg.com
@@ -3103,7 +3100,6 @@
 +.extlog.snssdk.com
 +.gecko.snssdk.com
 +.ib.snssdk.com
-+.log.snssdk.com
 +.log-hl.snssdk.com
 +.mcs.snssdk.com
 +.mon.snssdk.com
