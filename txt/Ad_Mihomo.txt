@@ -183,7 +183,6 @@
 +.aisnj.cn
 +.aizipai.cn
 +.smetrics.alfalaval.cn
-+.alimama.cn
 +.allcars.cn
 +.allyes.cn
 +.analytics.amarea.cn
@@ -2447,7 +2446,7 @@
 +.pcookie.aliexpress.com
 +.cddp-track.aligames.com
 +.optimus-ads.amap.com.w.alikunlun.com
-+.alimama.com
++.acookie.alimama.com
 +.alipansou.com
 +.amdc.alipay.com
 +.collect.alipay.com
@@ -2577,7 +2576,6 @@
 +.ms4.applvn.com
 +.rt.applvn.com
 +.appsdt.com
-+.api.appsflyer.com
 +.impression.appsflyer.com
 +.tracking.apptrackerlink.com
 +.aq0vs4ftni.com
@@ -2938,7 +2936,6 @@
 +.by2lc7429r.com
 +.byjhazenf.com
 +.dm.bytedance.com
-+.httpdns.bytedance.com
 +.mssdk.bytedance.com
 +.mssdk-bu.bytedance.com
 +.tnc3-aliec2.bytedance.com
@@ -5932,7 +5929,6 @@
 +.logsdk.qq.com
 +.browsertdidticket.m.qq.com
 +.gatherer.m.qq.com
-+.httpdns.m.qq.com
 +.mazu.m.qq.com
 +.tdid.m.qq.com
 +.tmfmazu.m.qq.com
@@ -6024,7 +6020,6 @@
 +.vpic.video.qq.com
 +.aedns.weixin.qq.com
 +.dns.weixin.qq.com
-+.httpdns.weixin.qq.com
 +.log.weixin.qq.com
 +.report.trade.weixin.qq.com
 +.wetelemetry.weixin.qq.com
@@ -6568,7 +6563,6 @@
 +.agoodm.m.taobao.com
 +.ai.m.taobao.com
 +.amdcopen.m.taobao.com
-+.apoll.m.taobao.com
 +.c-adash.m.taobao.com
 +.gaode-jmacs.m.taobao.com
 +.huodong.m.taobao.com
@@ -8389,7 +8383,6 @@
 +.tuplogpublic.bangcdn.net
 +.ploy.baofeng.net
 +.dig.bdurl.net
-+.dig-ec.bdurl.net
 +.ali-web-player-tracker.biliapi.net
 +.hw-v2-web-player-tracker.biliapi.net
 +.l16-prod-all-sentry-trickcal-sgp.bilibiligame.net
