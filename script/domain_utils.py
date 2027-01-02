@@ -118,6 +118,9 @@ def normalize_idn_labels(domain: str):
     for label in domain.split("."):
         if label == "*" or label.isascii():
             out_labels.append(label)
+        elif "*" in label:
+            # 拒绝非 ASCII 字符与 '*' 混排在同一标签（Punycode 编码会破坏通配语义）
+            return None, "invalid"
         else:
             try:
                 out_labels.append(label.encode("idna").decode("ascii"))
