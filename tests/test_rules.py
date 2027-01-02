@@ -48,6 +48,9 @@ class TestDomainUtils(unittest.TestCase):
 
     def test_idna_safety(self):
         self.assertEqual(du.normalize_idn_labels("测试。中国"), ("xn--0zwm56d.xn--fiqs8s", None))
+        self.assertEqual(du.normalize_idn_labels("tnc*.测试.中国"), ("tnc*.xn--0zwm56d.xn--fiqs8s", None))
+        self.assertEqual(du.normalize_idn_labels("测试.*.中国"), ("xn--0zwm56d.*.xn--fiqs8s", None))
+        self.assertEqual(du.normalize_idn_labels("测试*.example.com"), (None, "invalid"))
         self.assertEqual(du.normalize_idn_labels("straße.de"), (None, "idna_unsafe"))
         self.assertEqual(du.normalize_idn_labels("foo\u200b.com"), (None, "idna_unsafe"))
 
@@ -261,6 +264,175 @@ class TestSortAdblock(unittest.TestCase):
             self.assertFalse(sort_adblock.has_removable_tld(d, active), d)
         for d in ("ads.pl", "ads.br", "ads.tr", "ads.cu"):
             self.assertTrue(sort_adblock.has_removable_tld(d, active), d)
+
+
+
+    def test_exception_partial_wildcard_validation_and_block_rejection(self):
+        # 黑名单侧继续严格拒绝段内局部通配，防止污染 Mihomo 输出
+        for blk in (
+            "||tnc*.zijieapi.com^",
+            "||mssdk*.zijieapi.com^$important",
+            "||tnc*-alisc*.zijieapi.com^",
+            "||*.tnc*.zijieapi.com^",
+        ):
+            self.assertEqual(sort_adblock.parse_adblock_line(blk), ("invalid", None), blk)
+
+        # 白名单侧合法段内通配放行（含 $important 与 $badfilter 撤销）
+        for exc, exp_val, exp_bf in (
+            ("@@||tnc*.zijieapi.com^$important", "tnc*.zijieapi.com", False),
+            ("@@||mssdk*.zijieapi.com^", "mssdk*.zijieapi.com", False),
+            ("@@||tnc*-alisc*.zijieapi.com^$important", "tnc*-alisc*.zijieapi.com", False),
+            ("@@||*.tnc*.zijieapi.com^$important", "*.tnc*.zijieapi.com", False),
+            ("@@||tnc*.*.zijieapi.com^$important", "tnc*.*.zijieapi.com", False),
+            ("@@||tnc*.zijieapi.com^$important,badfilter", "tnc*.zijieapi.com", True),
+        ):
+            st, rec = sort_adblock.parse_adblock_line(exc)
+            self.assertEqual(st, "rule", exc)
+            self.assertEqual((rec[0], rec[1], rec[2], rec[4]), ("partial_wc", True, exp_bf, exp_val))
+
+        # 白名单侧非法/过宽段内通配必须拒绝
+        for bad_exc in (
+            "@@||tnc*.com^$important",
+            "@@||tnc*.com.cn^$important",
+            "@@||tnc**.zijieapi.com^$important",
+            "@@||*.*.tnc*.zijieapi.com^$important",
+            "@@||-tnc*.zijieapi.com^$important",
+            "@@||tnc*-.zijieapi.com^$important",
+            "@@||*-*.zijieapi.com^$important",
+            "@@||tnc*.zi*api.com^$important",
+        ):
+            self.assertEqual(sort_adblock.parse_adblock_line(bad_exc), ("invalid", None), bad_exc)
+
+    def test_exception_partial_wildcard_cancellation_and_precedence(self):
+        raw_lines = [
+            # 被 @@||tnc*.zijieapi.com^$important 精准抵消（含子域、leading_wc、mid_wc）
+            "||tnc0-bjlgy.zijieapi.com^",
+            "||tnc3-alisc2.zijieapi.com^$important",
+            "||sub.tnc3-alisc1.zijieapi.com^",
+            "||*.tnc3-aliec2.zijieapi.com^",
+            "||ad.*.tnc3-alisc1.zijieapi.com^",
+            # 不应被误放行的同根广告域 / 非前缀匹配 / 跨段匹配 / 不同根域
+            "||ads3-normal-hl.zijieapi.com^",
+            "||not-tnc.zijieapi.com^",
+            "||tnc.ads.zijieapi.com^",
+            "||tnc3-alisc1.zijieapi.com.queniuyk.com^",
+            # 优先级：$important 封锁不能被普通 partial_wc 抵消
+            "||mssdk3-normal-hl.zijieapi.com^$important",
+            "||mssdk5-normal-lf.zijieapi.com^",
+            # $badfilter 撤销 partial_wc 白名单
+            "||log5-applog-hl.zijieapi.com^",
+            # 规则本体
+            "@@||tnc*.zijieapi.com^$important",
+            "@@||mssdk*.zijieapi.com^",
+            "@@||log5-*.zijieapi.com^",
+            "@@||log5-*.zijieapi.com^$badfilter",
+            # 父域压制告警检测
+            "||shadow.example.com^",
+            "@@||tnc*.shadow.example.com^$important",
+        ]
+        blocks, excs, bads = set(), set(), set()
+        for ln in raw_lines:
+            st, rec = sort_adblock.parse_adblock_line(ln)
+            self.assertEqual(st, "rule", ln)
+            rt, is_exc, is_bf, bm, val = rec
+            if is_bf:
+                bads.add((rt, is_exc, bm, val))
+            elif is_exc:
+                excs.add((rt, bm, val))
+            else:
+                blocks.add((rt, bm, val))
+
+        std, lwc, mwc, cstats = sort_adblock.apply_badfilters_and_exceptions(blocks, excs, bads)
+        self.assertEqual(
+            std,
+            {
+                "ads3-normal-hl.zijieapi.com",
+                "not-tnc.zijieapi.com",
+                "tnc.ads.zijieapi.com",
+                "tnc3-alisc1.zijieapi.com.queniuyk.com",
+                "mssdk3-normal-hl.zijieapi.com",
+                "log5-applog-hl.zijieapi.com",
+                "shadow.example.com",
+            },
+        )
+        self.assertEqual(lwc, set())
+        self.assertEqual(mwc, set())
+        self.assertEqual(cstats["badfiltered_excs"], 1)
+        self.assertEqual(sort_adblock.count_unexpressed_exceptions(std, lwc, cstats), 1)
+
+    def test_exception_partial_wildcard_no_redos(self):
+        evil_pat = "a*a*a*a*a*a*a*a*a*a*a*a*a*a*b.example.com"
+        idx = sort_adblock.build_partial_wildcard_index([evil_pat])
+        evil_dom = ("a" * 60) + ".example.com"
+        good_dom = ("a" * 59) + "b.example.com"
+
+        t0 = time.perf_counter()
+        for _ in range(1000):
+            self.assertFalse(sort_adblock.match_partial_wildcard_index(evil_dom, idx))
+            self.assertTrue(sort_adblock.match_partial_wildcard_index(good_dom, idx))
+        elapsed_ms = (time.perf_counter() - t0) * 1000
+        self.assertLess(elapsed_ms, 200.0, f"Partial wildcard matcher too slow: {elapsed_ms:.2f} ms")
+
+
+
+    def test_non_ascii_partial_wildcard_and_cross_wildcard_cancellation(self):
+        # 非 ASCII 标签混含 '*' 必须被拒，ASCII 段内通配 + IDN 固定后缀正常放行
+        self.assertEqual(sort_adblock.parse_adblock_line("@@||测试*.example.com^$important"), ("invalid", None))
+        st, rec = sort_adblock.parse_adblock_line("@@||tnc*.测试.中国^$important")
+        self.assertEqual(st, "rule")
+        self.assertEqual((rec[0], rec[4]), ("partial_wc", "tnc*.xn--0zwm56d.xn--fiqs8s"))
+
+        # b_lwc 与 b_mwc 被 e_mwc / e_pwc 抵消 + e_mwc 父域压制告警
+        raw_lines = [
+            "||*.ad.x.example.com^",
+            "||*.b.y.example.com^",
+            "@@||ad.*.example.com^",
+            "@@||*.b.*.example.com^",
+            "||ad.*.tnc3.zijieapi.com^",
+            "||ad.*.sub.demo.com^",
+            "||ad.*.keep.zijieapi.com^",
+            "@@||ad.*.tnc*.zijieapi.com^$important",
+            "@@||ad.*.demo.com^",
+            "@@||*.ad.*.keep*.zijieapi.com^$important",
+            # mwc 白名单被父域压制时应触发未表达例外告警
+            "||parent.example.net^",
+            "@@||ad.*.parent.example.net^$important",
+            "||imp-parent.example.net^$important",
+            "@@||ad.*.imp-parent.example.net^",
+        ]
+        blocks, excs, bads = set(), set(), set()
+        for ln in raw_lines:
+            st, rec = sort_adblock.parse_adblock_line(ln)
+            self.assertEqual(st, "rule", ln)
+            rt, is_exc, is_bf, bm, val = rec
+            if is_bf:
+                bads.add((rt, is_exc, bm, val))
+            elif is_exc:
+                excs.add((rt, bm, val))
+            else:
+                blocks.add((rt, bm, val))
+
+        std, lwc, mwc, cstats = sort_adblock.apply_badfilters_and_exceptions(blocks, excs, bads)
+        self.assertEqual(std, {"parent.example.net", "imp-parent.example.net"})
+        self.assertEqual(lwc, set())
+        # *.ad.*.keep*.zijieapi.com 要求前导标签，不能误抵消无前导标签的 ad.*.keep.zijieapi.com
+        self.assertEqual(mwc, {"ad.*.keep.zijieapi.com"})
+        # 仅 parent.example.net 压制了 $important mwc 例外；imp-parent 的普通例外属合法压制不计入
+        self.assertEqual(sort_adblock.count_unexpressed_exceptions(std, lwc, cstats), 1)
+
+
+class TestBuildScript(unittest.TestCase):
+    def test_build_script_syntax_and_no_zero_post_increment(self):
+        sh_path = os.path.join(SCRIPT_DIR, "build-combined-rules.sh")
+        r = subprocess.run(["bash", "-n", sh_path], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(sh_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        # 防止 set -e 下 ((loaded_sources++)) 在初值为 0 时返回退出码 1 导致进程中止
+        self.assertNotIn("((loaded_sources++))", content)
+        self.assertNotIn("((idx++))", content)
+        self.assertIn("((++loaded_sources))", content)
+        self.assertIn("((++idx))", content)
 
 
 if __name__ == "__main__":
